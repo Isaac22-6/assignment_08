@@ -75,8 +75,24 @@ if busy.open:
 #       with st.pyplot (and close).
 if why.open:
     with why:
-        # TODO: steps 4a-4d
-        st.info("Why they come: your tab goes here.")
+        choice = st.selectbox("Shop", ["All shops"] + our_shops, key="why_shop")
+        shown = visits[visits["shop"] == choice] if choice != "All shops" else visits
+        for reason, count in shown["reason"].value_counts().reindex(
+            REASONS, fill_value=0).items():
+            st.metric(reason, count)
+        fig = make_heatmap(reason_table(shown,
+            None if choice == "All shops" else choice),
+                           f"Visits by reason and hour: {choice}")
+        st.pyplot(fig)
+        close(fig)
+        left, right = st.columns(2)
+        with left:
+            st.plotly_chart(make_trend(monthly_sales(shown, "reason"),
+             "reason", "orders"))
+        with right:
+            fig = make_violin(shown, "reason")
+            st.pyplot(fig)
+            close(fig)
 
 # 5. WHERE WE ARE  (provided)
 if where.open:
@@ -96,5 +112,20 @@ if where.open:
 #    d. st.dataframe of the top 10 scores (hide_index=True).
 if next_shop.open:
     with next_shop:
-        # TODO: steps 6a-6d
-        st.info("Where to open next: your tab goes here.")
+        member_counts = members_by_zip(customers)
+        demand = demand_by_zip(visits)
+        scores = site_scores(demand, zips, shops)
+        left, right = st.columns(2)
+        with left:
+            st.plotly_chart(make_choropleth(
+                zips, member_counts, "members", "Where members live", shops))
+        with right:
+            st.plotly_chart(make_choropleth(
+                zips, demand, "visits", "Where members are when they buy", shops))
+        st.plotly_chart(make_choropleth(
+            zips, scores, "score", "Where to open next", shops))
+        winner = scores.iloc[0]
+        st.success(
+            f"Best ZIP to open next: {winner['zip']} with {winner['visits']} visits, "
+            f"{winner['ours_km']} km from the nearest shop")
+        st.dataframe(scores.head(10), hide_index=True)

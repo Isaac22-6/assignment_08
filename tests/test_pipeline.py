@@ -22,6 +22,7 @@ from saltcity import (
     score,
     site_scores,
 )
+from saltcity.settings import get_api_key
 
 OVERALL_BAR = 0.85
 LABEL_BAR = 0.60
@@ -55,6 +56,11 @@ def test_add_features_on_all_orders(data):
 
 
 def test_classifier_agrees_with_the_survey(data):
+    try:
+        get_api_key()
+    except RuntimeError as error:
+        pytest.skip(str(error))
+
     result = score(data["visits"])
     weak = {label: numbers["agreement"] for label, numbers in result["labels"].items()
             if numbers["agreement"] < LABEL_BAR}
