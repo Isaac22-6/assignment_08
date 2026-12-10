@@ -1,5 +1,5 @@
 
-I learned how to create heatmap visuals to quantify the intensity of different variables. In The chart.py 
+I learned how to create heatmap visuals to quantify the intensity of different variables. In the chart.py 
 module, the function "make_heat_map" measured the frequency of orders for each hour on each day
-of the week to discover a pattern for consumer's behavior. I can improve my ablity to make 
+of the week to discover a pattern for consumer's behavior. I can improve my ability to make 
 heatmaps by making sure the data that I use is ordinal, because color gradients convey order.
